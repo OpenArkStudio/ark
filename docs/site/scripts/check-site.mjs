@@ -5,6 +5,7 @@ import { parse } from "parse5";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import { pageRoute } from "./content.mjs";
+import { docsBase, pagesOrigin } from "./site-url.mjs";
 
 const root = resolve("dist");
 const pages = [];
@@ -35,7 +36,7 @@ for (const page of pages) {
     for (const { name, value } of node.attrs ?? []) {
       if (name === "id") ids.add(value);
       if ((name === "href" || name === "src" || (name === "value" && node.tagName === "option")) && value.startsWith("/") && !value.startsWith("//")) {
-        if (value !== "/ark" && !value.startsWith("/ark/")) failures.push(`${page}: reference escapes project base: ${value}`);
+        if (value !== docsBase && !value.startsWith(docsBase + "/")) failures.push(`${page}: reference escapes project base: ${value}`);
         else references.add(value);
       }
     }
@@ -47,7 +48,7 @@ for (const page of pages) {
 }
 for (const [page] of documents) {
   if (page.endsWith("404.html") || redirects.has(page)) continue;
-  const route = "/ark/" + page.slice(root.length + 1).replace(/(?:^|\/)index\.html$/, "").replace(/\/$/, "");
+  const route = docsBase + "/" + page.slice(root.length + 1).replace(/(?:^|\/)index\.html$/, "").replace(/\/$/, "");
   if (!navigation.has(route.replace(/\/$/, ""))) failures.push(`${page}: missing navigation entry`);
 }
 for (const [from, redirect] of Object.entries(routes)) {
@@ -58,8 +59,8 @@ for (const [from, redirect] of Object.entries(routes)) {
   }
 }
 for (const reference of references) {
-  const url = new URL(reference, "https://openarkstudio.github.io");
-  let target = join(root, decodeURIComponent(url.pathname.slice("/ark".length)));
+  const url = new URL(reference, pagesOrigin);
+  let target = join(root, decodeURIComponent(url.pathname.slice(docsBase.length)));
   try {
     if ((await stat(target)).isDirectory()) target = join(target, "index.html");
     await stat(target);
@@ -87,7 +88,7 @@ for (const prefix of ["", "zh/"]) {
   assert.match(plugin, /role="note"/);
   assert.match(plugin, /class="astro-code/);
   const manifestSlug = "guides/service-configuration/application-manifests";
-  const manifestRoute = "/ark/" + prefix + manifestSlug;
+  const manifestRoute = docsBase + "/" + prefix + manifestSlug;
   const manifest = parse(await readFile(join(root, prefix, manifestSlug, "index.html"), "utf8"));
   const groups = new Set();
   const labels = new Set();
@@ -103,12 +104,12 @@ for (const prefix of ["", "zh/"]) {
   inspect(manifest);
   assert.ok(groups.has(prefix ? "服务配置" : "Service configuration"), "missing localized service configuration group");
   assert.ok(labels.has(prefix ? "应用插件清单" : "Application plugin manifests"), "missing localized manifest navigation");
-  assert.ok(languages.has("/ark/" + manifestSlug), "missing English manifest language target");
-  assert.ok(languages.has("/ark/zh/" + manifestSlug), "missing Chinese manifest language target");
+  assert.ok(languages.has(docsBase + "/" + manifestSlug), "missing English manifest language target");
+  assert.ok(languages.has(docsBase + "/zh/" + manifestSlug), "missing Chinese manifest language target");
   const manifestMarkdown = await readFile(join(root, prefix, manifestSlug, "index.md"), "utf8");
   assert.match(manifestMarkdown, /```toml\n\[application\]/);
   assert.match(manifestMarkdown, /load_application_manifest/);
-  assert.ok(manifestMarkdown.includes(`](/ark/${prefix}networking)`), "manifest Markdown lost its build-guide link");
+  assert.ok(manifestMarkdown.includes(`](${docsBase}/${prefix}networking)`), "manifest Markdown lost its build-guide link");
   const codeStylePath = join(root, prefix, "project/code-style/index.html");
   const codeStyle = parse(await readFile(codeStylePath, "utf8"));
   let codeStyleArticle;
@@ -138,7 +139,7 @@ for (const prefix of ["", "zh/"]) {
   for (const anchor of prefix ? ["c20-兼容层迁移", "标准工具迁移"] : ["c20-compatibility-migration", "standard-utility-migration"]) {
     assert.ok(documents.get(codeStylePath).has(anchor), `${prefix}canonical code-style lost #${anchor}`);
   }
-  for (const language of ["/ark/project/code-style", "/ark/zh/project/code-style"]) {
+  for (const language of [docsBase + "/project/code-style", docsBase + "/zh/project/code-style"]) {
     assert.ok(codeStyleLanguages.has(language), `canonical code-style lost language target ${language}`);
   }
 
@@ -180,20 +181,20 @@ for (const prefix of ["", "zh/"]) {
           const href = tag[0].match(/href="([^"]+)"/)?.[1];
           assert.ok(href, `${file}: routing card needs a link`);
           const target = new URL(href, `https://source.invalid/docs/${file}`);
-          const expected = "/ark" + pageRoute(target.pathname.slice("/docs/".length)) + target.search + target.hash;
+          const expected = docsBase + pageRoute(target.pathname.slice("/docs/".length)) + target.search + target.hash;
           assert.ok(htmlNodes.some(node => node.tagName === "a" && node.attrs?.some(attr => attr.name === "href" && attr.value === expected)), `${file}: HTML lost card link ${expected}`);
           assert.ok(markdown.includes(`](${expected})`), `${file}: AI Markdown lost card link ${expected}`);
         }
       }
     }
     assert.doesNotMatch(markdown, /<(?:CardGrid|LinkCard|Tabs|TabItem|Steps|Step|Aside)[\s/>]/, `${file}: raw component leaked into AI Markdown`);
-    assert.doesNotMatch(markdown, /\]\(\/ark\/ark\//, `${file}: AI Markdown doubled the project base`);
+    assert.ok(!markdown.includes(`](${docsBase}${docsBase}/`), `${file}: AI Markdown doubled the project base`);
     if (slug === "README") {
       const grids = htmlNodes.filter(node => node.attrs?.some(attr => attr.name === "data-home-links"));
       assert.equal(grids.length, 1, `${file}: duplicate home routing grid`);
       assert.ok(documents.get(join(output, "index.html")).has("where-to-go-next"), `${file}: home routing anchor changed`);
       for (const target of ["get-started/installation", "concepts/architecture", "guides/plugins", "networking"]) {
-        assert.ok(markdown.includes(`](/ark/${prefix}${target})`), `${file}: home card lost its base-aware Markdown link`);
+        assert.ok(markdown.includes(`](${docsBase}/${prefix}${target})`), `${file}: home card lost its base-aware Markdown link`);
       }
     }
     if (slug.startsWith("get-started/")) {
@@ -294,7 +295,7 @@ for (const file of documents) {
   for (const node of sourceNodes(source).filter(node => node.type === "image")) {
     if (/^[a-z]+:|^\//i.test(node.url)) continue;
     const asset = posix.normalize(posix.join(dirname(file), node.url));
-    const expected = "/ark/" + asset;
+    const expected = docsBase + "/" + asset;
     assert.ok(markdown.includes(expected), `${file}: Markdown lost chart ${expected}`);
     assert.ok(htmlNodes.some(node => node.tagName === "img" && node.attrs?.some(attr => attr.name === "src" && attr.value === expected)), `${file}: HTML lost chart ${expected}`);
     if (base) {
@@ -331,7 +332,7 @@ for (const prefix of ["", "zh/"]) {
   const cleanupOrder = prefix ? "两次反向遍历" : "two reverse dependency passes";
   assert.ok(markdown.includes(cleanupOrder), `${route}: missing resource cleanup passes`);
   for (const target of ["guides/applications", "project/startup-failure-cleanup"]) {
-    assert.ok(markdown.includes(`](/ark/${prefix}${target})`), `${route}: missing procedure card destination`);
+    assert.ok(markdown.includes(`](${docsBase}/${prefix}${target})`), `${route}: missing procedure card destination`);
   }
   assert.doesNotMatch(markdown, /<(?:CardGrid|LinkCard|Aside|Steps|Step)[\s/>]/, `${route}: raw component in Markdown`);
 }

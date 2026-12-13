@@ -1,3 +1,4 @@
+import { docsBase } from "./site-url.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -35,7 +36,7 @@ test("convert parsed links while preserving code and labels", () => {
   const source = '# UDP\n\n[用法](usage_CN.md#示例)\n\n![吞吐](../performance/assets/udp.svg)\n\n```cpp\n// [use](usage_CN.md)\n```\n';
   const result = convertPage(source, "udp/overview_CN.md", new Set(["udp/usage_CN.md"]));
   assert.match(result, /\[用法\]\(\/zh\/udp\/usage#%E7%A4%BA%E4%BE%8B\)/);
-  assert.match(result, /!\[吞吐\]\(\/ark\/performance\/assets\/udp.svg\)/);
+  assert.ok(result.includes(`![吞吐](${docsBase}/performance/assets/udp.svg)`));
   assert.match(result, /\/\/ \[use\]\(usage_CN.md\)/);
   assert.match(result, /title: "UDP"/);
   assert.doesNotMatch(result, /# UDP/);
@@ -124,7 +125,7 @@ Use \`<LinkCard href="missing.md" />\`.
 `;
   const result = convertPage(source, "guides/paths_CN.md", new Set(["project-layout_CN.md"]));
   assert.ok(result.includes("href='/zh/reference/directory-structure?view=full#%E7%9B%AE%E5%BD%95'"));
-  assert.ok(result.includes("src='/ark/assets/diagram.svg'"));
+  assert.ok(result.includes(`src='${docsBase}/assets/diagram.svg'`));
   assert.ok(result.includes('href="https://github.com/OpenArkStudio/ark/blob/main/src/core/module.hpp"'));
   assert.ok(result.includes('href="#section" data-href="literal.md"'));
   assert.ok(result.includes('href="https://example.com/guide.md"'));

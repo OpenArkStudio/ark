@@ -1,6 +1,7 @@
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import { pageLocations, sourceAliases } from "./migration-source.mjs";
+import { docsBase } from "./site-url.mjs";
 
 const parser = unified().use(remarkParse);
 const componentGroups = {
@@ -70,7 +71,7 @@ export function convertPage(source, file, files) {
         destination = pageRoute(target);
       } else {
         // Nimbus prefixes Markdown and HTML/MDX hrefs, but not image sources.
-        destination = (image ? "/ark/" : "/") + target;
+        destination = (image ? docsBase + "/" : "/") + target;
       }
     }
     return destination + url.search + url.hash;

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ARK is a modular C++20 framework for server applications.">
+  <link rel="canonical" href="__CANONICAL__">
+  <link rel="icon" href="./docs/favicon.svg" type="image/svg+xml">
+  <title>ARK · Modular server framework</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --ink: light-dark(#182038, #e5e9fa);
+      --paper: light-dark(#f7f8fc, #161b28);
+      --muted: light-dark(#4f5d78, #b3bfd8);
+      --line: light-dark(#d6dcf0, #404b67);
+      --accent: light-dark(#384cc1, #b6c0ff);
+      --button: light-dark(#ffffff, #171b30);
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.6 system-ui, sans-serif;
+    }
+    body { margin: 0 auto; max-width: 69rem; padding: 1.5rem clamp(1.25rem, 5vw, 4rem); }
+    header, footer { display: flex; align-items: baseline; flex-wrap: wrap; gap: 1rem; }
+    header { border-bottom: 1px solid var(--line); padding-bottom: 1rem; }
+    header span { margin-inline-end: auto; font-weight: 650; }
+    a { color: var(--accent); text-underline-offset: 0.2em; }
+    a:hover { text-decoration-thickness: 0.12em; }
+    main { padding: clamp(3rem, 7vw, 6rem) 0; }
+    picture img { display: block; width: min(100%, 16rem); height: auto; margin-inline-start: -0.75rem; }
+    h1 { max-width: 16ch; font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 1.08; letter-spacing: -0.042em; margin: 0.45em 0 0.35em; }
+    p { max-width: 55ch; margin: 0; color: var(--muted); font-size: 1.1rem; }
+    .links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: center; margin-top: 1.75rem; }
+    .primary { padding: 0.6rem 0.95rem; border-radius: 0.4rem; background: var(--accent); color: var(--button); text-decoration: none; font-weight: 650; }
+    .primary:hover { text-decoration: underline; }
+    footer { border-top: 1px solid var(--line); padding-top: 1rem; color: var(--muted); font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <span>OpenArkStudio</span>
+    <a href="./docs/">Docs</a>
+    <a href="https://github.com/OpenArkStudio/ark">GitHub</a>
+  </header>
+  <main>
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./docs/brand/ark-logo-dark.svg">
+      <img src="./docs/brand/ark-logo-light.svg" alt="ARK" width="524" height="224">
+    </picture>
+    <h1>A modular framework for server applications</h1>
+    <p>Compose C++20 services with plugins and modules, model entity data, and route messages between processes through ArkNet.</p>
+    <div class="links">
+      <a class="primary" href="./docs/get-started/quick-start/">Get started</a>
+      <a href="./docs/">Documentation</a>
+      <a lang="zh-CN" href="./docs/zh/">中文文档</a>
+    </div>
+  </main>
+  <footer>
+    <span>C++20 · Linux, macOS, Windows</span>
+    <a href="https://github.com/OpenArkStudio/ark/blob/main/LICENSE">Apache-2.0</a>
+  </footer>
+</body>
+</html>

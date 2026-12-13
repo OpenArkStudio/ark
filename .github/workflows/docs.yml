@@ -17,6 +17,9 @@ jobs:
   build:
     name: Nimbus - bilingual documentation
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,12 +27,17 @@ jobs:
           node-version: 26
           cache: npm
           cache-dependency-path: docs/site/package-lock.json
+      - uses: actions/configure-pages@v5
+        id: pages
       - run: npm ci --prefix docs/site
-      - run: npm run check --prefix docs/site
+      - run: npm run check --prefix docs/site && npm run package:pages --prefix docs/site
+        env:
+          PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
-          path: docs/site/dist
+          path: docs/site/dist-pages
 
   deploy:
     name: Deploy GitHub Pages
@@ -43,6 +51,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/configure-pages@v5
       - uses: actions/deploy-pages@v4
         id: deployment
