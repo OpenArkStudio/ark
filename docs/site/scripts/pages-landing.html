@@ -3,61 +3,219 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="ARK is a modular C++20 framework for server applications.">
+  <meta name="description" content="ARK is a modular C++20 framework for server applications. Compose services from plugins, model entity state, and exchange messages across processes.">
   <link rel="canonical" href="__CANONICAL__">
   <link rel="icon" href="./docs/favicon.svg" type="image/svg+xml">
-  <title>ARK · Modular server framework</title>
+  <title>ARK · Modular C++20 server framework</title>
   <style>
     :root {
       color-scheme: light dark;
       --ink: light-dark(#182038, #e5e9fa);
       --paper: light-dark(#f7f8fc, #161b28);
+      --surface: light-dark(#fff, #1d2435);
+      --tint: light-dark(#edf0fb, #202a40);
       --muted: light-dark(#4f5d78, #b3bfd8);
       --line: light-dark(#d6dcf0, #404b67);
       --accent: light-dark(#384cc1, #b6c0ff);
-      --button: light-dark(#ffffff, #171b30);
+      --button: light-dark(#fff, #171b30);
+      --code: #131c30;
+      --code-ink: #e4ecff;
       background: var(--paper);
       color: var(--ink);
-      font: 16px/1.6 system-ui, sans-serif;
+      font: 16px/1.62 system-ui, sans-serif;
     }
-    body { margin: 0 auto; max-width: 69rem; padding: 1.5rem clamp(1.25rem, 5vw, 4rem); }
-    header, footer { display: flex; align-items: baseline; flex-wrap: wrap; gap: 1rem; }
-    header { border-bottom: 1px solid var(--line); padding-bottom: 1rem; }
-    header span { margin-inline-end: auto; font-weight: 650; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    .wrap { width: min(100% - 2 * clamp(1.125rem, 4vw, 3rem), 73rem); margin-inline: auto; }
+    :where(h1, h2, h3, p, figure, dl, dd) { margin: 0; }
     a { color: var(--accent); text-underline-offset: 0.2em; }
     a:hover { text-decoration-thickness: 0.12em; }
-    main { padding: clamp(3rem, 7vw, 6rem) 0; }
-    picture img { display: block; width: min(100%, 16rem); height: auto; margin-inline-start: -0.75rem; }
-    h1 { max-width: 16ch; font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 1.08; letter-spacing: -0.042em; margin: 0.45em 0 0.35em; }
-    p { max-width: 55ch; margin: 0; color: var(--muted); font-size: 1.1rem; }
-    .links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: center; margin-top: 1.75rem; }
-    .primary { padding: 0.6rem 0.95rem; border-radius: 0.4rem; background: var(--accent); color: var(--button); text-decoration: none; font-weight: 650; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .skip { position: fixed; z-index: 1; inset-block-start: 1rem; inset-inline-start: 1rem; padding: 0.6rem 1rem; background: var(--surface); transform: translateY(-200%); }
+    .skip:focus { transform: none; }
+    .site-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.25rem 1.5rem; border-bottom: 1px solid var(--line); padding-block: 0.85rem; }
+    .organization { color: var(--ink); font-weight: 700; }
+    nav, .links { display: flex; align-items: center; flex-wrap: wrap; gap: 0.3rem 1.15rem; }
+    nav a { display: inline-flex; align-items: center; min-height: 2.6rem; color: var(--ink); font-weight: 600; text-decoration: none; }
+    nav a:hover { color: var(--accent); text-decoration: underline; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr); align-items: center; gap: clamp(2.5rem, 6vw, 5.25rem); padding-block: clamp(3rem, 8vw, 6.75rem); }
+    .brand img { display: block; width: min(100%, 12.5rem); height: auto; margin-inline-start: -0.55rem; }
+    h1 { max-width: 15ch; font-size: clamp(2.75rem, 5.6vw, 5rem); line-height: 1.02; letter-spacing: -0.052em; margin-block: 0.55rem 1.2rem; }
+    h2 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.13; letter-spacing: -0.043em; }
+    h3 { font-size: 1.26rem; line-height: 1.3; letter-spacing: -0.018em; }
+    p { color: var(--muted); }
+    .lead { max-width: 51ch; font-size: clamp(1.075rem, 2vw, 1.27rem); }
+    .hero .links { margin-block-start: 1.65rem; }
+    .primary { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.55rem 0.9rem; border-radius: 0.42rem; background: var(--accent); color: var(--button); text-decoration: none; font-weight: 700; }
     .primary:hover { text-decoration: underline; }
-    footer { border-top: 1px solid var(--line); padding-top: 1rem; color: var(--muted); font-size: 0.95rem; }
+    .environment { margin-block-start: 1.4rem; font-size: 0.925rem; }
+    .runtime { min-width: 0; padding: clamp(1.1rem, 4vw, 2rem); background: var(--tint); border: 1px solid var(--line); border-radius: 0.9rem; }
+    .runtime figcaption { font-weight: 700; font-size: 1.08rem; margin-block-end: 0.9rem; }
+    .runtime ul { list-style: none; margin: 0; padding: 0; }
+    .runtime li { padding: 0.8rem 0.9rem; border-radius: 0.45rem; border: 1px solid var(--line); background: var(--surface); }
+    .runtime li + li { margin-block-start: 0.55rem; }
+    .runtime li span { display: block; margin-block-start: 0.12rem; color: var(--muted); font-size: 0.9rem; }
+    .runtime > a { display: inline-block; margin-block-start: 1.05rem; font-weight: 600; }
+    .section { padding-block: clamp(3rem, 7vw, 5.5rem); border-top: 1px solid var(--line); }
+    .section-summary { max-width: 65ch; margin-block-start: 0.75rem; font-size: 1.08rem; }
+    .features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block-start: 1.65rem; border-bottom: 1px solid var(--line); }
+    .feature { min-width: 0; padding: 1.25rem clamp(0.9rem, 4vw, 2rem) 1.45rem 0; border-top: 1px solid var(--line); }
+    .feature:nth-child(even) { padding-inline: clamp(0.9rem, 4vw, 2rem) 0; border-inline-start: 1px solid var(--line); }
+    .feature p, .example p { margin-block-start: 0.55rem; }
+    .feature a { display: inline-block; margin-block-start: 0.8rem; font-weight: 600; }
+    .examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.05rem; margin-block-start: 1.65rem; }
+    .example { min-width: 0; padding: clamp(1.1rem, 3vw, 1.6rem); border: 1px solid var(--line); border-radius: 0.7rem; background: var(--surface); }
+    .example .links { margin-block-start: 0.8rem; }
+    .quick-start { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: start; gap: clamp(1.35rem, 5vw, 4rem); }
+    .quick-start .links { margin-block-start: 1.25rem; }
+    .requirements { margin-block-start: 1.2rem; }
+    .requirements div { padding-block: 0.56rem; border-top: 1px solid var(--line); }
+    .requirements dt { font-weight: 650; }
+    .requirements dd { color: var(--muted); }
+    .command { min-width: 0; border-radius: 0.65rem; background: var(--code); color: var(--code-ink); }
+    .command h3 { padding: 0.95rem 1.05rem; border-bottom: 1px solid #3c4863; font-size: 0.98rem; font-weight: 650; }
+    pre { margin: 0; overflow: auto; padding: 1rem 1.05rem 1.2rem; font: 0.875rem/1.65 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    pre:focus-visible { outline-color: #aebcff; outline-offset: -4px; }
+    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .site-footer { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0.7rem 1.75rem; padding-block: 1.3rem 2.3rem; border-top: 1px solid var(--line); color: var(--muted); }
+    @media (max-width: 47rem) {
+      .hero, .quick-start { grid-template-columns: 1fr; }
+      .hero { gap: 2rem; }
+    }
+    @media (max-width: 34rem) {
+      .site-header nav { width: 100%; gap: 0.1rem 0.95rem; }
+      .features, .examples { grid-template-columns: 1fr; }
+      .feature, .feature:nth-child(even) { border-inline-start: 0; padding-inline: 0; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <span>OpenArkStudio</span>
-    <a href="./docs/">Docs</a>
-    <a href="https://github.com/OpenArkStudio/ark">GitHub</a>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header wrap">
+    <a class="organization" href="https://github.com/OpenArkStudio">OpenArkStudio</a>
+    <nav aria-label="Project">
+      <a href="#features">Features</a>
+      <a href="#examples">Examples</a>
+      <a href="./docs/">Docs</a>
+      <a href="https://github.com/OpenArkStudio/ark">GitHub</a>
+    </nav>
   </header>
-  <main>
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./docs/brand/ark-logo-dark.svg">
-      <img src="./docs/brand/ark-logo-light.svg" alt="ARK" width="524" height="224">
-    </picture>
-    <h1>A modular framework for server applications</h1>
-    <p>Compose C++20 services with plugins and modules, model entity data, and route messages between processes through ArkNet.</p>
-    <div class="links">
-      <a class="primary" href="./docs/get-started/quick-start/">Get started</a>
-      <a href="./docs/">Documentation</a>
-      <a lang="zh-CN" href="./docs/zh/">中文文档</a>
-    </div>
+
+  <main class="wrap" id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="overview-title">
+      <div>
+        <picture class="brand">
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/brand/ark-logo-dark.svg">
+          <img src="./docs/brand/ark-logo-light.svg" alt="ARK" width="524" height="224">
+        </picture>
+        <h1 id="overview-title">A modular C++20 server framework</h1>
+        <p class="lead">ARK gives server applications a runtime for loading plugins, sharing module interfaces, and routing messages between processes. It also provides a model for entity state that can be synchronized with clients.</p>
+        <div class="links">
+          <a class="primary" href="#start">Get started</a>
+          <a href="./docs/">Documentation</a>
+          <a lang="zh-CN" href="./docs/zh/">中文文档</a>
+        </div>
+        <p class="environment">Linux, macOS and Windows · Apache-2.0</p>
+      </div>
+      <figure class="runtime">
+        <figcaption>How a process is assembled</figcaption>
+        <ul>
+          <li><strong>Application manifest</strong><span>A TOML file selects the plugin libraries and their configuration.</span></li>
+          <li><strong>Plugins</strong><span>Each library registers modules with the application process.</span></li>
+          <li><strong>Modules</strong><span>Business logic calls registered service interfaces. The runtime orders startup and shutdown around declared dependencies.</span></li>
+        </ul>
+        <a href="./docs/concepts/application-architecture/">Application architecture</a>
+      </figure>
+    </section>
+
+    <section class="section" id="features" aria-labelledby="features-title">
+      <h2 id="features-title">What ARK provides</h2>
+      <p class="section-summary">Application code lives in its own plugins. Load the framework services each process needs through its manifest.</p>
+      <div class="features">
+        <article class="feature">
+          <h3>Plugin and module lifecycle</h3>
+          <p>Register business modules in shared libraries, declare their service dependencies, and use lifecycle hooks to initialize, update, and shut them down.</p>
+          <a href="./docs/guides/plugins/">Writing plugins</a>
+        </article>
+        <article class="feature">
+          <h3>Entity state</h3>
+          <p>Define entity data in JSON metadata. The Kernel supports properties, nested tables, containers, and change callbacks, with baselines and deltas for selected fields.</p>
+          <a href="./docs/reference/kernel/">Kernel reference</a>
+        </article>
+        <article class="feature">
+          <h3>Cross-process messaging</h3>
+          <p>Route messages by Bus identity and use Protobuf for message definitions. ARK uses ArkNet for TCP, WebSocket, HTTP, and reliable UDP.</p>
+          <a href="./docs/networking/">Networking guide</a>
+        </article>
+        <article class="feature">
+          <h3>Build and runtime configuration</h3>
+          <p>Build with CMake and vcpkg, then stage the executable, matching plugins, and TOML configuration in a runtime directory.</p>
+          <a href="./docs/guides/service-configuration/application-manifests/">Application manifests</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="examples" aria-labelledby="examples-title">
+      <h2 id="examples-title">Examples</h2>
+      <p class="section-summary">Two runnable samples show what the framework does inside one process and how it exchanges state with clients.</p>
+      <div class="examples">
+        <article class="example">
+          <h3>Timers</h3>
+          <p>A small application loads the Utility and Timers plugins, registers a recurring timer, and logs lifecycle events. Its TOML manifest selects just those two plugins.</p>
+          <div class="links">
+            <a href="./docs/get-started/quick-start/">Run Timers</a>
+            <a href="https://github.com/OpenArkStudio/ark/tree/main/examples/timers">Source</a>
+          </div>
+        </article>
+        <article class="example">
+          <h3>Guest Room</h3>
+          <p>A server-authoritative 2D room connects two Godot C# clients. It synchronizes player movement and entity data such as health and inventory with Protobuf baselines and deltas.</p>
+          <div class="links">
+            <a href="https://github.com/OpenArkStudio/ark/tree/main/examples/guest_room">Server example</a>
+            <a href="https://github.com/OpenArkStudio/ark-client-godot">Godot client</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section quick-start" id="start" aria-labelledby="start-title">
+      <div>
+        <h2 id="start-title">Get started</h2>
+        <p class="section-summary">Clone the repository, configure the build, and run Timers. The first successful run logs startup, timer callbacks, and shutdown.</p>
+        <dl class="requirements">
+          <div><dt>Toolchain</dt><dd>C++20 compiler, CMake 3.21+, Ninja, and vcpkg. Set <code>VCPKG_ROOT</code> to your vcpkg checkout.</dd></div>
+          <div><dt>Windows</dt><dd>Visual Studio 2022 Developer PowerShell</dd></div>
+        </dl>
+        <div class="links">
+          <a class="primary" href="./docs/get-started/quick-start/">Full quick start</a>
+          <a href="./docs/get-started/installation/">Installation guide</a>
+        </div>
+      </div>
+      <div class="command">
+        <h3 id="command-title">Build and run on macOS or Linux</h3>
+        <pre tabindex="0" aria-labelledby="command-title"><code>git clone https://github.com/OpenArkStudio/ark.git
+cd ark
+cmake -S . -B app-build -G Ninja \
+  -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" \
+  -DVCPKG_MANIFEST_FEATURES="application;boost" \
+  -DASIO_STANDALONE=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build app-build --parallel 2
+mkdir -p run/timers/bin run/timers/conf
+cp -R app-build/bin/. run/timers/bin/
+cp config/timers.app.toml run/timers/conf/
+cd run/timers
+./bin/app --busid=1.0.1.1 --name=timers --app_conf=conf/timers.app.toml</code></pre>
+      </div>
+    </section>
   </main>
-  <footer>
-    <span>C++20 · Linux, macOS, Windows</span>
-    <a href="https://github.com/OpenArkStudio/ark/blob/main/LICENSE">Apache-2.0</a>
+
+  <footer class="site-footer wrap">
+    <span>ARK by <a href="https://github.com/OpenArkStudio">OpenArkStudio</a></span>
+    <div class="links">
+      <a href="./docs/">Documentation</a>
+      <a href="https://github.com/OpenArkStudio/ark/releases">Releases</a>
+      <a href="https://github.com/OpenArkStudio/ark/blob/main/LICENSE">Apache-2.0</a>
+    </div>
   </footer>
 </body>
 </html>
