@@ -14,6 +14,7 @@ const results = scope => ({
   ...Object.fromEntries(jobs.map(job => [job, { result: scope[`${job}_check`] ? 'success' : 'skipped' }])),
   validation: { result: 'success', outputs: {
     formatting_outcome: scope.format_check ? 'success' : 'skipped',
+    policy_outcome: 'success',
     documentation_outcome: scope.docs_check ? 'success' : 'skipped',
     readme_outcome: scope.readme_check ? 'success' : 'skipped',
   } },
@@ -77,6 +78,8 @@ test('source paths select actual module regressions and propagate plugin depende
     ['examples/timers/timers.cpp', ['applications']],
     ['include/ark/kernel/node.hpp', ['applications']],
     ['tests/network/rudp.cpp', ['network']],
+    ['tests/network/net_listener_startup.cpp', ['applications']],
+    ['tests/network/net_listener_startup.cmake', ['applications']],
     ['tests/network/CMakeLists.txt', ['network']],
     ['benchmarks/network_buffers.cpp', ['network']],
     ['src/plugins/net/rudp_client.cpp', ['network', 'applications']],

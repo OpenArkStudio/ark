@@ -209,7 +209,7 @@ function validateResults(needs, eventName, preview) {
   }
   if (needs.validation?.result !== 'success') throw new Error('validation job did not succeed');
   for (const [check, mustRun] of Object.entries({
-    documentation: flags.docs_check, readme: flags.readme_check, formatting: flags.format_check,
+    policy: true, documentation: flags.docs_check, readme: flags.readme_check, formatting: flags.format_check,
   })) {
     const expected = mustRun ? 'success' : 'skipped';
     const outcome = needs.validation.outputs?.[`${check}_outcome`];

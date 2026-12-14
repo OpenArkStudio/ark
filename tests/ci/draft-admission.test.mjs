@@ -17,6 +17,7 @@ const results = scope => ({
   scope: { result: 'success', outputs: Object.fromEntries(Object.entries(scope).map(([key, value]) => [key, String(value)])) },
   ...Object.fromEntries(jobs.map(job => [job, { result: scope[`${job}_check`] ? 'success' : 'skipped' }])),
   validation: { result: 'success', outputs: {
+    policy_outcome: 'success',
     documentation_outcome: scope.docs_check ? 'success' : 'skipped',
     readme_outcome: scope.readme_check ? 'success' : 'skipped',
     formatting_outcome: scope.format_check ? 'success' : 'skipped',
@@ -290,7 +291,7 @@ test('preview succeeds only for genuine draft scope and real selected light succ
 
 test('mixed preview light checks reject failures, skips, missing outcomes and contradictory scope', () => {
   const scope = plan(['README.md', 'tests/network/example.cpp']);
-  for (const check of ['documentation', 'readme', 'formatting']) {
+  for (const check of ['policy', 'documentation', 'readme', 'formatting']) {
     for (const outcome of ['failure', 'cancelled', 'skipped', undefined, 'unknown']) {
       const needs = previewResults(scope);
       needs.validation.outputs[`${check}_outcome`] = outcome;

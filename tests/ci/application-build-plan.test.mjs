@@ -133,6 +133,8 @@ test('registered paths are existing files and every current app fixture has a re
   for (const entry of readdirSync(new URL('../app/', import.meta.url), { withFileTypes: true })) {
     if (entry.isFile()) assert.ok(applicationTargetsForPath(`tests/app/${entry.name}`), entry.name);
   }
+  const listener = plan(['tests/network/net_listener_startup.cpp', 'tests/network/net_listener_startup.cmake']);
+  assert.deepEqual(listener.checkTargets, ['check-net-listener-startup']);
   const helper = plan(['tests/app/owner_drain.hpp']);
   assert.deepEqual(helper.checkTargets, ['check-bus-plugin', 'check-kernel-plugin', 'check-net-http-drain',
     'check-net-plugin', 'check-static-services', 'check-system-composition', 'check-typed-examples']);

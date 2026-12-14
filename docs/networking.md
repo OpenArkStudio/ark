@@ -47,9 +47,14 @@ Boost is the default dependency. The tests are permanent C++ doctest cases under
 Coverage includes framing, binary payloads, reconnection, limits and timeouts,
 Update-thread dispatch, reentrant callbacks, HTTP status/headers/query data,
 shutdown cancellation, owner release inside receive callbacks, malformed input and log formatting/directory creation/rotation.
-CI checks Boost on Linux, macOS and Windows, plus memory/undefined-behavior and
-thread sanitizers on Linux. Application jobs also run `check-core` with Protobuf
-enabled, including kernel initialization-order regressions.
+Source pull requests run the affected native checks on Linux with Boost.
+Documentation-only changes use the applicable documentation checks. Merge queue
+candidates that change code and manual runs verify the full Boost matrix across
+Linux, macOS and Windows, including AddressSanitizer, UndefinedBehaviorSanitizer
+and ThreadSanitizer on Linux. The Applications job runs `check-core` with
+Protobuf enabled, including kernel initialization-order regressions. Changes to
+the listener startup ownership fixture select `check-net-listener-startup`
+in the Applications job.
 
 Local validation on 2026-10-15 used an Apple M4 Pro (14 CPU cores, 48 GiB RAM),
 macOS 27.0.1 arm64 and Apple Clang 21.0.0. Local results:

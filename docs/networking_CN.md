@@ -42,8 +42,11 @@ cmake --build network-build --target check-network
 
 测试覆盖拆包、二进制数据、重连、连接上限、超时、Update 线程分发、回调中关闭连接、
 HTTP 状态和请求数据、停机取消、回调内释放拥有者、非法输入，以及日志格式、目录创建和文件轮转。
-CI 在 Linux、macOS、Windows 上检查 Boost 配置，并在 Linux 上运行内存、未定义行为和线程检查。
-应用任务还会在启用 Protobuf 的配置下执行 `check-core`，包含内核初始化顺序回归。
+代码 PR 在 Linux 上使用 Boost 运行受影响的原生检查。仅修改文档时运行对应的文档检查。
+包含代码变更的合并队列候选和手动运行会执行完整的 Linux、macOS、Windows Boost 矩阵，
+以及 Linux 上的 AddressSanitizer、UndefinedBehaviorSanitizer 和 ThreadSanitizer。
+应用任务在启用 Protobuf 的配置下执行 `check-core`，包含内核初始化顺序回归。
+修改监听器启动所有权的测试代码时，应用任务会选中 `check-net-listener-startup`。
 
 2026-10-15 本机验证使用 Apple M4 Pro（14 核 CPU、48 GiB 内存）、macOS 27.0.1 arm64
 和 Apple Clang 21.0.0。本机结果如下：

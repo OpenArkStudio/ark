@@ -9,7 +9,7 @@ import { selectScope, validateGate } from '../../.github/scripts/ci-policy.mjs';
 const workflow = readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8');
 const job = name => workflow.split(/(?=^  [a-z][a-z0-9_-]*:$)/m).find(block => block.startsWith(`  ${name}:\n`));
 const validation = job('validation');
-const checks = { documentation: 'docs_check', readme: 'readme_check', formatting: 'format_check' };
+const checks = { policy: null, documentation: 'docs_check', readme: 'readme_check', formatting: 'format_check' };
 const bindings = [...validation.matchAll(/^      (\w+): \$\{\{ steps\.(\w+)\.outcome \}\}$/gm)];
 
 function results(plan) {
@@ -18,7 +18,7 @@ function results(plan) {
     ...Object.fromEntries(['network', 'applications', 'database'].map(name =>
       [name, { result: plan[`${name}_check`] ? 'success' : 'skipped' }])),
     validation: { result: 'success', outputs: Object.fromEntries(bindings.map(([, output, step]) =>
-      [output, plan[checks[step]] ? 'success' : 'skipped'])) },
+      [output, checks[step] === null || plan[checks[step]] ? 'success' : 'skipped'])) },
   };
 }
 
@@ -38,7 +38,12 @@ test('one shared validation runner leaves native jobs free to start as soon as s
 test('each actual check exports its raw outcome and runs independently of earlier check failures', () => {
   assert.deepEqual(bindings.map(([, output, step]) => [output, step]),
     Object.keys(checks).map(name => [`${name}_outcome`, name]));
+  assert.doesNotMatch(job('scope'), /node --test/);
   for (const [name, flag] of Object.entries(checks)) {
+    if (flag === null) {
+      assert.ok(validation.includes("id: policy\n        run: node --test tests/ci/*.test.mjs"));
+      continue;
+    }
     assert.ok(validation.includes(`id: ${name}\n        if: \${{ !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.${flag} != 'false') }}`));
   }
   assert.match(validation, /run: CLANG_FORMAT=clang-format-18 bash scripts\/format.sh --check/);
@@ -54,7 +59,7 @@ test('a successful shared job cannot hide missing failed or unexpectedly skipped
         validateGate(valid, eventName);
         for (const [name, flag] of Object.entries(checks)) {
           const output = `${name}_outcome`;
-          assert.equal(valid.validation.outputs[output], plan[flag] ? 'success' : 'skipped');
+          assert.equal(valid.validation.outputs[output], flag === null || plan[flag] ? 'success' : 'skipped');
           for (const outcome of ['success', 'skipped', 'failure', 'cancelled', 'unknown', 'neutral', '', null, undefined]) {
             if (outcome === valid.validation.outputs[output]) continue;
             const invalid = structuredClone(valid);
