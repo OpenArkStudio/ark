@@ -598,6 +598,7 @@ function results(plan) {
     database: { result: plan.database_check ? 'success' : 'skipped' },
     validation: { result: 'success', outputs: {
       formatting_outcome: plan.format_check ? 'success' : 'skipped',
+      policy_outcome: 'success',
       documentation_outcome: plan.docs_check ? 'success' : 'skipped',
       readme_outcome: plan.readme_check ? 'success' : 'skipped',
     } },

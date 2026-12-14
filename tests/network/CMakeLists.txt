@@ -1,3 +1,14 @@
+# These executables link the same implementation with the same compile
+# settings. Share compilation while each test keeps its own process and hooks.
+add_library(ark_network_http_plugin_objects OBJECT ../../src/plugins/http/http_plugin.cpp)
+add_library(ark_network_http_service_objects OBJECT
+    ../../src/plugins/net/http_client_module_impl.cpp
+    ../../src/plugins/http/http_server_module_impl.cpp)
+foreach(target ark_network_http_plugin_objects ark_network_http_service_objects)
+    target_link_libraries(${target} PRIVATE ark::config tomlplusplus::tomlplusplus)
+    target_include_directories(${target} PRIVATE "${PROJECT_SOURCE_DIR}/src/plugins")
+endforeach()
+
 add_executable(ark_network_tests
     main.cpp
     framing.cpp
@@ -12,11 +23,9 @@ add_executable(ark_network_tests
     ../../src/plugins/net/websocket_server.cpp
     ../../src/plugins/net/rudp_client.cpp
     ../../src/plugins/net/rudp_server.cpp
-    ../../src/plugins/net/http_client_module_impl.cpp
-    ../../src/plugins/net/http_server.cpp
-    ../../src/plugins/http/http_server_module_impl.cpp
-    ../../src/plugins/http/http_plugin.cpp)
-target_link_libraries(ark_network_tests PRIVATE ark::config tomlplusplus::tomlplusplus)
+    ../../src/plugins/net/http_server.cpp)
+target_link_libraries(ark_network_tests PRIVATE ark::config tomlplusplus::tomlplusplus
+    ark_network_http_plugin_objects ark_network_http_service_objects)
 target_include_directories(ark_network_tests PRIVATE "${PROJECT_SOURCE_DIR}/src/plugins")
 add_custom_target(check-network
     COMMAND $<TARGET_FILE:ark_network_tests>
@@ -37,20 +46,18 @@ add_dependencies(check-network check-net-message)
 
 # Observe private HTTP reservations in a separate production translation unit;
 # global allocation replacement must not affect the other network regressions.
-add_executable(ark_http_startup_failure_tests main.cpp http_startup_failure.cpp
-    ../../src/plugins/http/http_plugin.cpp)
-target_link_libraries(ark_http_startup_failure_tests PRIVATE ark::config tomlplusplus::tomlplusplus)
+add_executable(ark_http_startup_failure_tests main.cpp http_startup_failure.cpp)
+target_link_libraries(ark_http_startup_failure_tests PRIVATE ark::config tomlplusplus::tomlplusplus
+    ark_network_http_plugin_objects)
 target_include_directories(ark_http_startup_failure_tests PRIVATE "${PROJECT_SOURCE_DIR}/src/plugins")
 add_custom_target(check-http-startup-failure
     COMMAND $<TARGET_FILE:ark_http_startup_failure_tests>
     DEPENDS ark_http_startup_failure_tests USES_TERMINAL VERBATIM)
 add_dependencies(check-network check-http-startup-failure)
 
-add_executable(ark_http_resource_cleanup_tests main.cpp http_resource_cleanup.cpp
-    ../../src/plugins/net/http_client_module_impl.cpp
-    ../../src/plugins/http/http_server_module_impl.cpp
-    ../../src/plugins/http/http_plugin.cpp)
-target_link_libraries(ark_http_resource_cleanup_tests PRIVATE ark::config tomlplusplus::tomlplusplus)
+add_executable(ark_http_resource_cleanup_tests main.cpp http_resource_cleanup.cpp)
+target_link_libraries(ark_http_resource_cleanup_tests PRIVATE ark::config tomlplusplus::tomlplusplus
+    ark_network_http_plugin_objects ark_network_http_service_objects)
 target_include_directories(ark_http_resource_cleanup_tests PRIVATE "${PROJECT_SOURCE_DIR}/src/plugins")
 add_custom_target(check-http-resource-cleanup
     COMMAND $<TARGET_FILE:ark_http_resource_cleanup_tests>
@@ -79,9 +86,9 @@ set_target_properties(ark_http_server_startup_install_fixture PROPERTIES PREFIX 
     CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN YES)
 target_link_libraries(ark_http_server_startup_install_fixture PRIVATE ark::config tomlplusplus::tomlplusplus)
 target_include_directories(ark_http_server_startup_install_fixture PRIVATE "${PROJECT_SOURCE_DIR}/src/plugins")
-add_executable(ark_http_server_startup_ownership_tests http_server_startup_ownership.cpp
-    ../../src/plugins/http/http_plugin.cpp)
-target_link_libraries(ark_http_server_startup_ownership_tests PRIVATE ark::config tomlplusplus::tomlplusplus)
+add_executable(ark_http_server_startup_ownership_tests http_server_startup_ownership.cpp)
+target_link_libraries(ark_http_server_startup_ownership_tests PRIVATE ark::config tomlplusplus::tomlplusplus
+    ark_network_http_plugin_objects)
 target_include_directories(ark_http_server_startup_ownership_tests PRIVATE "${PROJECT_SOURCE_DIR}/src/plugins")
 add_custom_target(check-http-server-startup-ownership
     COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:ark_http_server_startup_ownership_tests>"

@@ -43,8 +43,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 26
-      - name: Test CI scope and result rules
-        run: node --test tests/ci/*.test.mjs
       - name: Classify the exact event commits
         id: scope
         run: node .github/scripts/ci-policy.mjs classify
@@ -55,6 +53,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
+      policy_outcome: ${{ steps.policy.outcome }}
       documentation_outcome: ${{ steps.documentation.outcome }}
       readme_outcome: ${{ steps.readme.outcome }}
       formatting_outcome: ${{ steps.formatting.outcome }}
@@ -67,6 +66,9 @@ jobs:
           node-version: 26
           cache: ${{ needs.scope.outputs.docs_check != 'false' && needs.scope.outputs.site_available == 'true' && 'npm' || '' }}
           cache-dependency-path: docs/site/package-lock.json
+      - name: Test CI scope and result rules
+        id: policy
+        run: node --test tests/ci/*.test.mjs
       - name: Validate Nimbus documentation
         id: documentation
         if: ${{ !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.docs_check != 'false') }}

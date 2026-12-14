@@ -49,6 +49,8 @@ register(['check-app-presets'], [
 register(['check-app-bus-configuration'], ['tests/app/bus_configuration.cmake']);
 register(['check-bus-plugin'], ['tests/app/bus_plugin.cpp', 'tests/app/bus_plugin.cmake']);
 register(['check-net-plugin'], ['tests/app/net_plugin.cpp', 'tests/app/net_plugin.cmake']);
+// The listener ownership fixture needs the Protobuf-enabled application build.
+register(['check-net-listener-startup'], ['tests/network/net_listener_startup.cpp', 'tests/network/net_listener_startup.cmake']);
 register(['check-net-http-drain'], ['tests/app/http_client_drain.cpp', 'tests/app/http_client_drain.cmake']);
 register(['check-http-plugin'], ['tests/app/http_plugin.cpp', 'tests/app/http_plugin.cmake']);
 register(['check-http-examples'], ['tests/app/http_examples.cpp', 'tests/app/http_examples.cmake']);
