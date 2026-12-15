@@ -22,7 +22,7 @@
     "@fontsource-variable/inter": "^5.2.8",
     "@fontsource-variable/jetbrains-mono": "^5.2.8",
     "@iconify-json/ph": "^1.2.0",
-    "astro": "7.4.2",
+    "astro": "7.5.1",
     "astro-og-canvas": "^0.13.0",
     "canvaskit-wasm": "^0.41.1",
     "clsx": "^2.1.1",
@@ -38,5 +38,16 @@
     "pagefind": "^1.5.2",
     "tailwindcss": "^4.1.4",
     "typescript": "^5.8.3"
+  },
+  "overrides": {
+    "@cloudflare/nimbus-docs": {
+      "cross-spawn": "^7.1.2"
+    },
+    "svgo@4": {
+      "css-what": "^8.1.0"
+    },
+    "css-select@6": {
+      "css-what": "^8.1.0"
+    }
   }
 }
