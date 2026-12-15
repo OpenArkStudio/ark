@@ -1,0 +1,69 @@
+@font-face {
+  font-family: "ARK Navigation Icons";
+  src: url("./navigation-icons.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+
+.site-nav-control {
+  position: relative;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 0.42rem;
+  background: transparent;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.site-nav-control:hover,
+.site-nav-control:focus-visible {
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+
+.site-nav-control:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.site-nav-control[data-tooltip]::after {
+  position: absolute;
+  z-index: 10;
+  inset-block-start: calc(100% + 0.45rem);
+  inset-inline-end: 0;
+  padding: 0.3rem 0.5rem;
+  border-radius: 0.28rem;
+  background: light-dark(#182038, #e5e9fa);
+  color: light-dark(#fff, #182038);
+  font: 600 0.75rem/1.4 system-ui, sans-serif;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  content: attr(data-tooltip);
+}
+
+.site-nav-control:is(:hover, :focus-visible)::after {
+  opacity: 1;
+  visibility: visible;
+}
+
+.site-nav-icon {
+  display: block;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  direction: ltr;
+  font: 400 1.23rem/1 "ARK Navigation Icons";
+  font-feature-settings: "liga";
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  -webkit-font-smoothing: antialiased;
+}

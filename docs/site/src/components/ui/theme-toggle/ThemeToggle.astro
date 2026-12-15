@@ -1,36 +1,17 @@
 ---
-/**
- * ThemeToggle — light/dark switcher. Persists to localStorage; theme
- * applies to `<html data-mode="dark">` via the inline script in BaseLayout
- * (no FOUC).
- */
-import Icon from "@cloudflare/nimbus-docs/components/Icon.astro";
-import { cn } from "@/lib/cn";
-import { getUiLabels, type UiLocale } from "@/lib/ui-labels";
-import type { HTMLAttributes } from "astro/types";
+import type { UiLocale } from "@/lib/ui-labels";
 
-interface Props extends HTMLAttributes<"button"> {
+interface Props {
   locale?: UiLocale;
 }
 
-const { locale = "en", class: className, ...attrs } = Astro.props;
-const labels = getUiLabels(locale);
+const { locale = "en" } = Astro.props;
+const chinese = locale === "zh-CN";
+const action = chinese ? "切换为浅色主题" : "Switch to light theme";
+const accessibleLabel = chinese ? "跟随系统主题。" + action : "System theme. " + action;
 ---
 
-<button
-  data-nb-theme-toggle
-  class={cn(
-    "group flex items-center justify-center w-8 h-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors",
-    className,
-  )}
-  {...attrs}
-  aria-label={labels.toggleDarkMode}
-  data-nb-state="light"
->
-  <Icon name="ph:sun" class="w-[1.125rem] h-[1.125rem] hidden group-data-[nb-state=dark]:block" />
-  <Icon name="ph:moon" class="w-[1.125rem] h-[1.125rem] group-data-[nb-state=dark]:hidden" />
+<button type="button" class="site-nav-control" data-site-theme data-theme-mode="system"
+  aria-label={accessibleLabel} data-tooltip={action}>
+  <span class="site-nav-icon" data-theme-icon aria-hidden="true">desktop_windows</span>
 </button>
-
-<script>
-  import "./theme-toggle.client";
-</script>
