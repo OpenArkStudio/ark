@@ -38,5 +38,13 @@
     "pagefind": "^1.5.2",
     "tailwindcss": "^4.1.4",
     "typescript": "^5.8.3"
+  },
+  "overrides": {
+    "@cloudflare/nimbus-docs": {
+      "cross-spawn": "^7.1.2"
+    },
+    "svgo": {
+      "css-what": "^8.1.0"
+    }
   }
 }
