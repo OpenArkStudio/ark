@@ -1,0 +1,29 @@
+version: 2
+
+# Keep routine version updates off. Group security fixes by ecosystem and
+# leave major upgrades in their own pull requests.
+updates:
+  - package-ecosystem: npm
+    directory: /docs/site
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    groups:
+      docs-security:
+        applies-to: security-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+    commit-message:
+      prefix: build(deps)
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    groups:
+      actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+    commit-message:
+      prefix: build(deps)
