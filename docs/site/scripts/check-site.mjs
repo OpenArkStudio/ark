@@ -23,12 +23,38 @@ const failures = [];
 const routes = JSON.parse(await readFile(new URL("../src/legacy-routes.json", import.meta.url), "utf8"));
 const redirects = new Set(Object.keys(routes).map(route => join(root, route, "index.html")));
 const navigation = new Set();
+function checkControls(header, page, alternate) {
+  assert.ok(header, `${page}: missing header`);
+  const nodes = descendants(header, "childNodes");
+  const attr = (node, name) => node.attrs?.find(item => item.name === name)?.value;
+  const control = (name, tag, icon) => {
+    const matches = nodes.filter(node => attr(node, name) !== undefined);
+    assert.equal(matches.length, 1, `${page}: expected one ${name} in the header`);
+    const [element] = matches;
+    assert.equal(element.tagName, tag);
+    assert.ok(attr(element, "aria-label") && attr(element, "data-tooltip"), `${page}: unlabeled ${name}`);
+    assert.ok(descendants(element, "childNodes").some(node => attr(node, "class")?.split(/\s+/).includes("site-nav-icon") &&
+      node.childNodes[0]?.value?.trim() === icon), `${page}: missing ${icon} glyph`);
+    return element;
+  };
+  const language = control("data-site-language", "a", "translate");
+  assert.equal(attr(language, "href")?.replace(/\/$/, ""), alternate, `${page}: wrong language target`);
+  assert.equal(attr(control("data-site-theme", "button", "desktop_windows"), "data-theme-mode"), "system");
+  if (page.endsWith("404.html")) {
+    assert.ok(!nodes.some(node => attr(node, "data-menu-btn") !== undefined), "404 has no navigation drawer");
+  }
+}
+const landing = parse(await readFile(new URL("./pages-landing.html", import.meta.url), "utf8"));
+checkControls(descendants(landing, "childNodes").find(node => node.tagName === "header"), "landing", "?lang=zh-CN");
+assert.equal((await readFile(join(root, "navigation-icons.woff2"))).toString("ascii", 0, 4), "wOF2");
 for (const page of pages) {
   const document = parse(await readFile(page, "utf8"));
   const ids = new Set();
   let headings = 0;
+  let header;
   function walk(node) {
     if (node.tagName === "h1") headings++;
+    if (node.tagName === "header") header ??= node;
     if (node.tagName === "a" && node.attrs?.some(attr => attr.name === "data-nb-sidebar-link")) {
       const href = node.attrs.find(attr => attr.name === "href")?.value;
       if (href) navigation.add(href.replace(/\/$/, ""));
@@ -44,6 +70,11 @@ for (const page of pages) {
   }
   walk(document);
   if (!page.endsWith("404.html")) assert.equal(headings, 1, `${page}: one page heading required`);
+  if (!redirects.has(page)) {
+    const route = page.slice(root.length).replaceAll("\\", "/").replace(/\/(?:index|404)\.html$/, "");
+    const alternate = /^\/zh(?:\/|$)/.test(route) ? route.slice(3) : "/zh" + route;
+    checkControls(header, page, docsBase + alternate);
+  }
   documents.set(page, ids);
 }
 for (const [page] of documents) {
@@ -77,7 +108,6 @@ for (const file of ["llms.txt", "llms-full.txt", "zh/llms.txt", "networking/inde
 for (const prefix of ["", "zh/"]) {
   const home = await readFile(join(root, prefix, "index.html"), "utf8");
   assert.match(home, /data-home-links/);
-  assert.match(home, /data-language-switch/);
   const install = await readFile(join(root, prefix, "get-started/installation/index.html"), "utf8");
   assert.match(install, /data-steps/);
   assert.match(install, /data-step/);
@@ -92,20 +122,16 @@ for (const prefix of ["", "zh/"]) {
   const manifest = parse(await readFile(join(root, prefix, manifestSlug, "index.html"), "utf8"));
   const groups = new Set();
   const labels = new Set();
-  const languages = new Set();
   const text = node => node.value ?? (node.childNodes ?? []).map(text).join("");
   function inspect(node) {
     const attrs = new Map((node.attrs ?? []).map(attr => [attr.name, attr.value]));
     if (attrs.has("data-nb-sidebar-group-label")) groups.add(text(node).trim());
     if (attrs.has("data-nb-sidebar-link") && attrs.get("href")?.replace(/\/$/, "") === manifestRoute) labels.add(text(node).trim());
-    if (node.tagName === "option") languages.add(attrs.get("value")?.replace(/\/$/, ""));
     for (const child of node.childNodes ?? []) inspect(child);
   }
   inspect(manifest);
   assert.ok(groups.has(prefix ? "服务配置" : "Service configuration"), "missing localized service configuration group");
   assert.ok(labels.has(prefix ? "应用插件清单" : "Application plugin manifests"), "missing localized manifest navigation");
-  assert.ok(languages.has(docsBase + "/" + manifestSlug), "missing English manifest language target");
-  assert.ok(languages.has(docsBase + "/zh/" + manifestSlug), "missing Chinese manifest language target");
   const manifestMarkdown = await readFile(join(root, prefix, manifestSlug, "index.md"), "utf8");
   assert.match(manifestMarkdown, /```toml\n\[application\]/);
   assert.match(manifestMarkdown, /load_application_manifest/);
@@ -113,12 +139,8 @@ for (const prefix of ["", "zh/"]) {
   const codeStylePath = join(root, prefix, "project/code-style/index.html");
   const codeStyle = parse(await readFile(codeStylePath, "utf8"));
   let codeStyleArticle;
-  const codeStyleLanguages = new Set();
   function inspectCodeStyle(node) {
     if (node.tagName === "article") codeStyleArticle = node;
-    if (node.tagName === "option") {
-      codeStyleLanguages.add(node.attrs?.find(attr => attr.name === "value")?.value?.replace(/\/$/, ""));
-    }
     for (const child of node.childNodes ?? []) inspectCodeStyle(child);
   }
   inspectCodeStyle(codeStyle);
@@ -139,10 +161,6 @@ for (const prefix of ["", "zh/"]) {
   for (const anchor of prefix ? ["c20-兼容层迁移", "标准工具迁移"] : ["c20-compatibility-migration", "standard-utility-migration"]) {
     assert.ok(documents.get(codeStylePath).has(anchor), `${prefix}canonical code-style lost #${anchor}`);
   }
-  for (const language of [docsBase + "/project/code-style", docsBase + "/zh/project/code-style"]) {
-    assert.ok(codeStyleLanguages.has(language), `canonical code-style lost language target ${language}`);
-  }
-
 }
 // Exercise publication, not just the source converter: Nimbus adds the project
 // base and serializes cards, every tab panel and nested steps independently.

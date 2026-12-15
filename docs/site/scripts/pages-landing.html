@@ -3,10 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="ARK is a modular C++20 framework for server applications. Compose services from plugins, model entity state, and exchange messages across processes.">
+  <meta name="description" content="ARK is a modular C++20 framework for server applications. Compose services from plugins, model entity state, and exchange messages across processes." data-zh-content="ARK 是模块化的 C++20 服务端框架，支持通过插件组装服务、管理实体状态，以及在进程之间收发消息。">
   <link rel="canonical" href="__CANONICAL__">
   <link rel="icon" href="./docs/favicon.svg" type="image/svg+xml">
-  <title>ARK · Modular C++20 server framework</title>
+  <title data-zh="ARK · 模块化 C++20 服务端框架">ARK · Modular C++20 server framework</title>
+  <link rel="stylesheet" href="./docs/navigation-icons.css">
+  <script src="./docs/theme-mode.js"></script>
+  <script src="./docs/landing-language.js" defer></script>
   <style>
     :root {
       color-scheme: light dark;
@@ -33,13 +36,21 @@
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
     .skip { position: fixed; z-index: 1; inset-block-start: 1rem; inset-inline-start: 1rem; padding: 0.6rem 1rem; background: var(--surface); transform: translateY(-200%); }
     .skip:focus { transform: none; }
-    .site-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.25rem 1.5rem; border-bottom: 1px solid var(--line); padding-block: 0.85rem; }
+    .site-header { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.25rem 1.5rem; border-bottom: 1px solid var(--line); padding-block: 0.85rem; }
+    .project-nav { justify-content: end; }
+    .preferences { display: flex; gap: 0.45rem; }
     .organization { color: var(--ink); font-weight: 700; }
     nav, .links { display: flex; align-items: center; flex-wrap: wrap; gap: 0.3rem 1.15rem; }
     nav a { display: inline-flex; align-items: center; min-height: 2.6rem; color: var(--ink); font-weight: 600; text-decoration: none; }
     nav a:hover { color: var(--accent); text-decoration: underline; }
     .hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr); align-items: center; gap: clamp(2.5rem, 6vw, 5.25rem); padding-block: clamp(3rem, 8vw, 6.75rem); }
     .brand img { display: block; width: min(100%, 12.5rem); height: auto; margin-inline-start: -0.55rem; }
+    .brand img.brand-dark, :root[data-mode="dark"] .brand .brand-light { display: none; }
+    :root[data-mode="dark"] .brand .brand-dark { display: block; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-mode]) .brand .brand-light { display: none; }
+      :root:not([data-mode]) .brand .brand-dark { display: block; }
+    }
     h1 { max-width: 15ch; font-size: clamp(2.75rem, 5.6vw, 5rem); line-height: 1.02; letter-spacing: -0.052em; margin-block: 0.55rem 1.2rem; }
     h2 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.13; letter-spacing: -0.043em; }
     h3 { font-size: 1.26rem; line-height: 1.3; letter-spacing: -0.018em; }
@@ -79,10 +90,14 @@
     code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
     .site-footer { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0.7rem 1.75rem; padding-block: 1.3rem 2.3rem; border-top: 1px solid var(--line); color: var(--muted); }
     @media (max-width: 47rem) {
+      .site-header { grid-template-columns: 1fr auto; column-gap: 0.65rem; }
+      .project-nav { grid-column: 1 / -1; grid-row: 2; justify-content: start; }
       .hero, .quick-start { grid-template-columns: 1fr; }
       .hero { gap: 2rem; }
     }
     @media (max-width: 34rem) {
+      .organization { font-size: 0.875rem; }
+      .preferences { gap: 0.35rem; }
       .site-header nav { width: 100%; gap: 0.1rem 0.95rem; }
       .features, .examples { grid-template-columns: 1fr; }
       .feature, .feature:nth-child(even) { border-inline-start: 0; padding-inline: 0; }
@@ -90,89 +105,98 @@
   </style>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#main" data-zh="跳转到正文">Skip to content</a>
   <header class="site-header wrap">
     <a class="organization" href="https://github.com/OpenArkStudio">OpenArkStudio</a>
-    <nav aria-label="Project">
-      <a href="#features">Features</a>
-      <a href="#examples">Examples</a>
-      <a href="./docs/">Docs</a>
+    <nav class="project-nav" aria-label="Project" data-zh-label="项目导航">
+      <a href="#features" data-zh="功能">Features</a>
+      <a href="#examples" data-zh="示例">Examples</a>
+      <a href="./docs/" data-zh="文档">Docs</a>
       <a href="https://github.com/OpenArkStudio/ark">GitHub</a>
     </nav>
+    <div class="preferences">
+      <a href="?lang=zh-CN" hreflang="zh-CN" class="site-nav-control" data-site-language
+        aria-label="Switch to Simplified Chinese" data-tooltip="Switch to Simplified Chinese">
+        <span class="site-nav-icon" aria-hidden="true">translate</span>
+      </a>
+      <button type="button" class="site-nav-control" data-site-theme data-theme-mode="system"
+        aria-label="System theme. Switch to light theme" data-tooltip="Switch to light theme">
+        <span class="site-nav-icon" data-theme-icon aria-hidden="true">desktop_windows</span>
+      </button>
+    </div>
   </header>
 
   <main class="wrap" id="main" tabindex="-1">
     <section class="hero" aria-labelledby="overview-title">
       <div>
-        <picture class="brand">
-          <source media="(prefers-color-scheme: dark)" srcset="./docs/brand/ark-logo-dark.svg">
-          <img src="./docs/brand/ark-logo-light.svg" alt="ARK" width="524" height="224">
-        </picture>
-        <h1 id="overview-title">A modular C++20 server framework</h1>
-        <p class="lead">ARK gives server applications a runtime for loading plugins, sharing module interfaces, and routing messages between processes. It also provides a model for entity state that can be synchronized with clients.</p>
-        <div class="links">
-          <a class="primary" href="#start">Get started</a>
-          <a href="./docs/">Documentation</a>
-          <a lang="zh-CN" href="./docs/zh/">中文文档</a>
+        <div class="brand">
+          <img class="brand-light" src="./docs/brand/ark-logo-light.svg" alt="ARK" width="524" height="224">
+          <img class="brand-dark" src="./docs/brand/ark-logo-dark.svg" alt="ARK" width="524" height="224">
         </div>
-        <p class="environment">Linux, macOS and Windows · Apache-2.0</p>
+        <h1 id="overview-title" data-zh="模块化 C++20 服务端框架">A modular C++20 server framework</h1>
+        <p class="lead" data-zh="ARK 提供服务端运行时，用于加载插件、调用模块接口和路由跨进程消息。它也提供可与客户端同步的实体状态模型。">ARK gives server applications a runtime for loading plugins, sharing module interfaces, and routing messages between processes. It also provides a model for entity state that can be synchronized with clients.</p>
+        <div class="links">
+          <a class="primary" href="#start" data-zh="快速开始">Get started</a>
+          <a href="./docs/" data-zh="文档">Documentation</a>
+        </div>
+        <p class="environment" data-zh="支持 Linux、macOS 和 Windows · Apache-2.0">Linux, macOS and Windows · Apache-2.0</p>
       </div>
       <figure class="runtime">
-        <figcaption>How a process is assembled</figcaption>
+        <figcaption data-zh="如何组装一个应用进程">How a process is assembled</figcaption>
         <ul>
-          <li><strong>Application manifest</strong><span>A TOML file selects the plugin libraries and their configuration.</span></li>
-          <li><strong>Plugins</strong><span>Each library registers modules with the application process.</span></li>
-          <li><strong>Modules</strong><span>Business logic calls registered service interfaces. The runtime orders startup and shutdown around declared dependencies.</span></li>
+          <li><strong data-zh="应用清单">Application manifest</strong><span data-zh="通过 TOML 清单选择要加载的插件库及其配置。">A TOML file selects the plugin libraries and their configuration.</span></li>
+          <li><strong data-zh="插件">Plugins</strong><span data-zh="每个插件库向应用进程注册自己的模块。">Each library registers modules with the application process.</span></li>
+          <li><strong data-zh="模块">Modules</strong><span data-zh="业务代码调用已注册的服务接口。运行时根据声明的依赖安排启动和关闭顺序。">Business logic calls registered service interfaces. The runtime orders startup and shutdown around declared dependencies.</span></li>
         </ul>
-        <a href="./docs/concepts/application-architecture/">Application architecture</a>
+        <a href="./docs/concepts/application-architecture/" data-zh="应用架构">Application architecture</a>
       </figure>
     </section>
 
     <section class="section" id="features" aria-labelledby="features-title">
-      <h2 id="features-title">What ARK provides</h2>
-      <p class="section-summary">Application code lives in its own plugins. Load the framework services each process needs through its manifest.</p>
+      <h2 id="features-title" data-zh="主要能力">What ARK provides</h2>
+      <p class="section-summary" data-zh="业务代码放在应用自己的插件中，每个进程通过清单加载所需的框架服务。">Application code lives in its own plugins. Load the framework services each process needs through its manifest.</p>
       <div class="features">
         <article class="feature">
-          <h3>Plugin and module lifecycle</h3>
-          <p>Register business modules in shared libraries, declare their service dependencies, and use lifecycle hooks to initialize, update, and shut them down.</p>
-          <a href="./docs/guides/plugins/">Writing plugins</a>
+          <h3 data-zh="插件与模块生命周期">Plugin and module lifecycle</h3>
+          <p data-zh="在动态库中注册业务模块，声明服务依赖，并通过生命周期钩子完成初始化、更新和关闭。">Register business modules in shared libraries, declare their service dependencies, and use lifecycle hooks to initialize, update, and shut them down.</p>
+          <a href="./docs/guides/plugins/" data-zh="编写插件">Writing plugins</a>
         </article>
         <article class="feature">
-          <h3>Entity state</h3>
-          <p>Define entity data in JSON metadata. The Kernel supports properties, nested tables, containers, and change callbacks, with baselines and deltas for selected fields.</p>
-          <a href="./docs/reference/kernel/">Kernel reference</a>
+          <h3 data-zh="实体状态">Entity state</h3>
+          <p data-zh="在 JSON 元数据中定义实体。Kernel 支持属性、嵌套表、容器及变更回调，也支持对选定字段生成基线和增量。">Define entity data in JSON metadata. The Kernel supports properties, nested tables, containers, and change callbacks, with baselines and deltas for selected fields.</p>
+          <a href="./docs/reference/kernel/" data-zh="Kernel 参考文档">Kernel reference</a>
         </article>
         <article class="feature">
-          <h3>Cross-process messaging</h3>
-          <p>Route messages by Bus identity and use Protobuf for message definitions. ARK uses ArkNet for TCP, WebSocket, HTTP, and reliable UDP.</p>
-          <a href="./docs/networking/">Networking guide</a>
+          <h3 data-zh="跨进程消息">Cross-process messaging</h3>
+          <p data-zh="按 Bus ID 路由消息，使用 Protobuf 定义消息格式。ARK 通过 ArkNet 使用 TCP、WebSocket、HTTP 和可靠 UDP。">Route messages by Bus identity and use Protobuf for message definitions. ARK uses ArkNet for TCP, WebSocket, HTTP, and reliable UDP.</p>
+          <a href="./docs/networking/" data-zh="网络指南">Networking guide</a>
         </article>
         <article class="feature">
-          <h3>Build and runtime configuration</h3>
-          <p>Build with CMake and vcpkg, then stage the executable, matching plugins, and TOML configuration in a runtime directory.</p>
-          <a href="./docs/guides/service-configuration/application-manifests/">Application manifests</a>
+          <h3 data-zh="构建与运行配置">Build and runtime configuration</h3>
+          <p data-zh="用 CMake 和 vcpkg 构建，将可执行文件、同次构建的插件和 TOML 配置放入运行目录。">Build with CMake and vcpkg, then stage the executable, matching plugins, and TOML configuration in a runtime directory.</p>
+          <a href="./docs/guides/service-configuration/application-manifests/" data-zh="应用清单">Application manifests</a>
         </article>
       </div>
     </section>
 
     <section class="section" id="examples" aria-labelledby="examples-title">
-      <h2 id="examples-title">Examples</h2>
-      <p class="section-summary">Two runnable samples show what the framework does inside one process and how it exchanges state with clients.</p>
+      <h2 id="examples-title" data-zh="项目示例">Examples</h2>
+      <p class="section-summary" data-zh="两个可运行的示例展示了框架如何管理单个进程中的模块，以及如何与客户端同步状态。">Two runnable samples show what the framework does inside one process and how it exchanges state with clients.</p>
       <div class="examples">
         <article class="example">
-          <h3>Timers</h3>
-          <p>A small application loads the Utility and Timers plugins, registers a recurring timer, and logs lifecycle events. Its TOML manifest selects just those two plugins.</p>
+          <h3 data-zh="Timers 定时器">Timers</h3>
+          <p data-zh="这个小应用加载 Utility 和 Timers 插件，注册周期定时器并记录生命周期事件。它的 TOML 清单只选择这两个插件。">A small application loads the Utility and Timers plugins, registers a recurring timer, and logs lifecycle events. Its TOML manifest selects just those two plugins.</p>
           <div class="links">
-            <a href="./docs/get-started/quick-start/">Run Timers</a>
-            <a href="https://github.com/OpenArkStudio/ark/tree/main/examples/timers">Source</a>
+            <a href="./docs/get-started/quick-start/" data-zh="运行 Timers">Run Timers</a>
+            <a href="https://github.com/OpenArkStudio/ark/tree/main/examples/timers" data-zh="源码">Source</a>
           </div>
         </article>
         <article class="example">
-          <h3>Guest Room</h3>
-          <p>A server-authoritative 2D room connects two Godot C# clients. It synchronizes player movement and entity data such as health and inventory with Protobuf baselines and deltas.</p>
+          <h3 data-zh="Guest Room 联机房间">Guest Room</h3>
+          <p data-zh="由服务端管理状态的 2D 房间连接两个 Godot C# 客户端，通过 Protobuf 基线和增量同步玩家移动、生命值及物品栏等实体数据。">A server-authoritative 2D room connects two Godot C# clients. It synchronizes player movement and entity data such as health and inventory with Protobuf baselines and deltas.</p>
           <div class="links">
-            <a href="https://github.com/OpenArkStudio/ark/tree/main/examples/guest_room">Server example</a>
-            <a href="https://github.com/OpenArkStudio/ark-client-godot">Godot client</a>
+            <a href="https://github.com/OpenArkStudio/ark/tree/main/examples/guest_room" data-zh="服务端示例">Server example</a>
+            <a href="https://github.com/OpenArkStudio/ark-client-godot" data-zh="Godot 客户端">Godot client</a>
           </div>
         </article>
       </div>
@@ -180,19 +204,19 @@
 
     <section class="section quick-start" id="start" aria-labelledby="start-title">
       <div>
-        <h2 id="start-title">Get started</h2>
-        <p class="section-summary">Clone the repository, configure the build, and run Timers. The first successful run logs startup, timer callbacks, and shutdown.</p>
+        <h2 id="start-title" data-zh="快速开始">Get started</h2>
+        <p class="section-summary" data-zh="克隆仓库、配置构建并运行 Timers。成功运行后，日志会记录启动、定时回调和关闭。">Clone the repository, configure the build, and run Timers. The first successful run logs startup, timer callbacks, and shutdown.</p>
         <dl class="requirements">
-          <div><dt>Toolchain</dt><dd>C++20 compiler, CMake 3.21+, Ninja, and vcpkg. Set <code>VCPKG_ROOT</code> to your vcpkg checkout.</dd></div>
-          <div><dt>Windows</dt><dd>Visual Studio 2022 Developer PowerShell</dd></div>
+          <div><dt data-zh="工具链">Toolchain</dt><dd><span data-zh="需要 C++20 编译器、CMake 3.21+、Ninja 和 vcpkg。将">C++20 compiler, CMake 3.21+, Ninja, and vcpkg. Set</span> <code>VCPKG_ROOT</code> <span data-zh="设为 vcpkg 的本地目录。">to your vcpkg checkout.</span></dd></div>
+          <div><dt>Windows</dt><dd data-zh="Visual Studio 2022 开发者 PowerShell">Visual Studio 2022 Developer PowerShell</dd></div>
         </dl>
         <div class="links">
-          <a class="primary" href="./docs/get-started/quick-start/">Full quick start</a>
-          <a href="./docs/get-started/installation/">Installation guide</a>
+          <a class="primary" href="./docs/get-started/quick-start/" data-zh="完整入门步骤">Full quick start</a>
+          <a href="./docs/get-started/installation/" data-zh="安装指南">Installation guide</a>
         </div>
       </div>
       <div class="command">
-        <h3 id="command-title">Build and run on macOS or Linux</h3>
+        <h3 id="command-title" data-zh="在 macOS 或 Linux 上构建并运行">Build and run on macOS or Linux</h3>
         <pre tabindex="0" aria-labelledby="command-title"><code>git clone https://github.com/OpenArkStudio/ark.git
 cd ark
 cmake -S . -B app-build -G Ninja \
@@ -210,10 +234,10 @@ cd run/timers
   </main>
 
   <footer class="site-footer wrap">
-    <span>ARK by <a href="https://github.com/OpenArkStudio">OpenArkStudio</a></span>
+    <span><span data-zh="维护组织">ARK by</span> <a href="https://github.com/OpenArkStudio">OpenArkStudio</a></span>
     <div class="links">
-      <a href="./docs/">Documentation</a>
-      <a href="https://github.com/OpenArkStudio/ark/releases">Releases</a>
+      <a href="./docs/" data-zh="文档">Documentation</a>
+      <a href="https://github.com/OpenArkStudio/ark/releases" data-zh="版本发布">Releases</a>
       <a href="https://github.com/OpenArkStudio/ark/blob/main/LICENSE">Apache-2.0</a>
     </div>
   </footer>
