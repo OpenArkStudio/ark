@@ -31,7 +31,7 @@
     "remark-parse": "^11.0.0"
   },
   "devDependencies": {
-    "parse5": "^8.0.0",
+    "parse5": "^8.1.1",
     "@astrojs/check": "^0.9.8",
     "@astrojs/language-server": "2.16.13",
     "@tailwindcss/vite": "^4.1.4",
